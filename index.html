@@ -1,0 +1,1393 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>マイ睡眠 - モノラルビート睡眠サポート</title>
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="マイ睡眠" />
+  <meta name="theme-color" content="#000000" />
+  <link id="appleIcon" rel="apple-touch-icon" sizes="180x180" href="" />
+  <style>
+    :root {
+      --bg: #070a12;
+      --card: #111726;
+      --card-border: #1e2942;
+      --text: #e6ecf8;
+      --muted: #8b99b5;
+      --accent: #6384ff;
+      --accent-soft: rgba(99, 132, 255, 0.16);
+      --wake: #f5b963;
+      --danger: #e56b6f;
+      --ok: #4cc9a6;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+      -webkit-user-select: none;
+      -webkit-touch-callout: none;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Hiragino Kaku Gothic ProN", sans-serif;
+      min-height: 100dvh;
+      overscroll-behavior: none;
+    }
+
+    .container {
+      max-width: 480px;
+      margin: 0 auto;
+      padding: calc(env(safe-area-inset-top) + 18px) 16px calc(env(safe-area-inset-bottom) + 32px);
+    }
+
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 16px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .brand-icon {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, #1d2a4d, #0f1629);
+      border: 1px solid #2d3e69;
+      display: grid;
+      place-items: center;
+      font-size: 18px;
+    }
+
+    h1 {
+      font-size: 18px;
+      margin: 0;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+    }
+
+    .sub {
+      font-size: 11px;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    .clock-pill {
+      font-variant-numeric: tabular-nums;
+      font-size: 13px;
+      color: var(--muted);
+      background: var(--card);
+      border: 1px solid var(--card-border);
+      padding: 6px 10px;
+      border-radius: 999px;
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--card-border);
+      border-radius: 18px;
+      padding: 16px;
+      margin-bottom: 14px;
+    }
+
+    .card-title {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--muted);
+      margin: 0 0 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .time-input-wrap {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 12px;
+    }
+
+    input[type="time"] {
+      background: #0b101d;
+      color: var(--text);
+      border: 1px solid #2b3a5e;
+      border-radius: 14px;
+      font-size: 32px;
+      font-weight: 700;
+      padding: 10px 14px;
+      width: 170px;
+      font-variant-numeric: tabular-nums;
+      outline: none;
+    }
+
+    .sleep-summary {
+      text-align: right;
+      flex: 1;
+    }
+
+    .sleep-duration {
+      font-size: 18px;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .sleep-note {
+      font-size: 11px;
+      color: var(--muted);
+      margin-top: 3px;
+    }
+
+    .cycle-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+    }
+
+    .cycle-btn {
+      background: #0c1220;
+      border: 1px solid var(--card-border);
+      color: var(--text);
+      border-radius: 12px;
+      padding: 8px 4px;
+      cursor: pointer;
+      text-align: center;
+      transition: border-color 0.15s, background 0.15s;
+    }
+
+    .cycle-btn.active {
+      background: var(--accent-soft);
+      border-color: var(--accent);
+    }
+
+    .cycle-time {
+      font-size: 14px;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      display: block;
+    }
+
+    .cycle-label {
+      font-size: 10px;
+      color: var(--muted);
+      margin-top: 2px;
+      display: block;
+    }
+
+    .row {
+      margin-bottom: 14px;
+    }
+
+    .row:last-child {
+      margin-bottom: 0;
+    }
+
+    .row-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 13px;
+      margin-bottom: 6px;
+    }
+
+    .val {
+      font-variant-numeric: tabular-nums;
+      color: var(--accent);
+      font-weight: 600;
+    }
+
+    input[type="range"] {
+      width: 100%;
+      accent-color: var(--accent);
+      height: 6px;
+    }
+
+    .seg-group {
+      display: grid;
+      gap: 6px;
+    }
+
+    .seg-2 { grid-template-columns: repeat(2, 1fr); }
+    .seg-3 { grid-template-columns: repeat(3, 1fr); }
+    .seg-4 { grid-template-columns: repeat(4, 1fr); }
+
+    .seg-btn {
+      background: #0c1220;
+      border: 1px solid var(--card-border);
+      color: var(--muted);
+      border-radius: 10px;
+      padding: 9px 6px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      text-align: center;
+    }
+
+    .seg-btn.active {
+      background: var(--accent-soft);
+      border-color: var(--accent);
+      color: var(--text);
+    }
+
+    .test-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-top: 12px;
+    }
+
+    .btn-sub {
+      background: #172138;
+      border: 1px solid #2b3c63;
+      color: var(--text);
+      border-radius: 12px;
+      padding: 11px 10px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .btn-sub.playing {
+      background: rgba(76, 201, 166, 0.18);
+      border-color: var(--ok);
+      color: var(--ok);
+    }
+
+    .btn-primary {
+      width: 100%;
+      background: linear-gradient(135deg, #5677fc, #3e5ce0);
+      border: none;
+      color: #fff;
+      font-size: 16px;
+      font-weight: 700;
+      padding: 16px;
+      border-radius: 16px;
+      cursor: pointer;
+      box-shadow: 0 8px 24px rgba(62, 92, 224, 0.32);
+      margin-top: 4px;
+    }
+
+    .btn-primary:active {
+      transform: scale(0.99);
+    }
+
+    details {
+      background: #0d1322;
+      border: 1px solid var(--card-border);
+      border-radius: 14px;
+      padding: 12px 14px;
+      margin-top: 14px;
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    summary {
+      cursor: pointer;
+      font-weight: 600;
+      color: var(--text);
+      list-style: none;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    summary::-webkit-details-marker { display: none; }
+
+    .demo-btn {
+      width: 100%;
+      margin-top: 10px;
+      background: #1a243d;
+      border: 1px solid #354978;
+      color: var(--wake);
+      border-radius: 10px;
+      padding: 11px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .tips {
+      margin: 10px 0 0;
+      padding-left: 16px;
+      line-height: 1.6;
+    }
+
+    /* 睡眠中オーバーレイ */
+    #sleepOverlay {
+      position: fixed;
+      inset: 0;
+      background: #000000;
+      z-index: 999;
+      display: none;
+      flex-direction: column;
+      justify-content: space-between;
+      align-items: center;
+      padding: calc(env(safe-area-inset-top) + 28px) 24px calc(env(safe-area-inset-bottom) + 34px);
+      transition: background 0.6s ease;
+    }
+
+    #sleepOverlay.visible {
+      display: flex;
+    }
+
+    #sleepOverlay.blackout .sleep-ui {
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .sleep-ui {
+      width: 100%;
+      max-width: 420px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      transition: opacity 0.6s ease;
+    }
+
+    .phase-badge {
+      font-size: 12px;
+      color: #7c90be;
+      border: 1px solid #1e2942;
+      background: #080d18;
+      padding: 6px 14px;
+      border-radius: 999px;
+      margin-bottom: 18px;
+    }
+
+    .big-clock {
+      font-size: 56px;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      color: #c8d3eb;
+      letter-spacing: 0.03em;
+      line-height: 1.1;
+    }
+
+    .target-info {
+      font-size: 14px;
+      color: #6d7d9c;
+      margin-top: 10px;
+    }
+
+    .wave-info {
+      font-size: 12px;
+      color: #546585;
+      margin-top: 18px;
+      font-variant-numeric: tabular-nums;
+      line-height: 1.6;
+    }
+
+    .wake-lock-status {
+      font-size: 11px;
+      color: #4a5a78;
+      margin-top: 8px;
+    }
+
+    .sleep-actions {
+      width: 100%;
+      max-width: 340px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      align-items: center;
+    }
+
+    .btn-dim {
+      background: #0d1322;
+      border: 1px solid #222e4a;
+      color: #8b99b5;
+      border-radius: 12px;
+      padding: 10px 18px;
+      font-size: 13px;
+      cursor: pointer;
+    }
+
+    .hold-btn {
+      position: relative;
+      width: 100%;
+      overflow: hidden;
+      background: #140d11;
+      border: 1px solid #3c2229;
+      color: #d6858a;
+      border-radius: 16px;
+      padding: 16px;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .hold-fill {
+      position: absolute;
+      left: 0;
+      top: 0;
+      bottom: 0;
+      width: 0%;
+      background: rgba(229, 107, 111, 0.35);
+      pointer-events: none;
+    }
+
+    .hold-label {
+      position: relative;
+      z-index: 1;
+    }
+
+    /* アラーム発報時 */
+    #alarmBox {
+      display: none;
+      width: 100%;
+      max-width: 340px;
+      flex-direction: column;
+      gap: 12px;
+      margin-top: 20px;
+    }
+
+    #alarmBox.active {
+      display: flex;
+    }
+
+    .btn-alarm-stop {
+      background: linear-gradient(135deg, #f5b963, #e69535);
+      color: #1a1205;
+      border: none;
+      border-radius: 16px;
+      padding: 18px;
+      font-size: 17px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .btn-snooze {
+      background: #172138;
+      border: 1px solid #344770;
+      color: var(--text);
+      border-radius: 14px;
+      padding: 13px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .hint-blackout {
+      position: fixed;
+      bottom: calc(env(safe-area-inset-bottom) + 18px);
+      font-size: 11px;
+      color: #202636;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.5s;
+    }
+
+    #sleepOverlay.blackout .hint-blackout {
+      opacity: 1;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div class="brand">
+        <div class="brand-icon">🌙</div>
+        <div>
+          <h1>マイ睡眠</h1>
+          <div class="sub">モノラルビート × 段階的覚醒</div>
+        </div>
+      </div>
+      <div class="clock-pill" id="nowClock">--:--</div>
+    </header>
+
+    <!-- 起床時刻＆90分サイクル -->
+    <section class="card">
+      <div class="card-title">
+        <span>起床時刻</span>
+        <span style="font-size:11px; font-weight:400;">入眠15分＋90分サイクル提案</span>
+      </div>
+      <div class="time-input-wrap">
+        <input type="time" id="wakeTime" value="07:00" />
+        <div class="sleep-summary">
+          <div class="sleep-duration" id="sleepEst">--時間--分</div>
+          <div class="sleep-note" id="wakePhaseNote">起床30分前から段階覚醒</div>
+        </div>
+      </div>
+      <div class="cycle-grid" id="cycleGrid"></div>
+    </section>
+
+    <!-- 音響設定 -->
+    <section class="card">
+      <div class="card-title">
+        <span>サウンド設定（スピーカー最適化）</span>
+      </div>
+
+      <div class="row">
+        <div class="row-head">
+          <span>全体音量</span>
+          <span class="val" id="masterVolVal">70%</span>
+        </div>
+        <input type="range" id="masterVol" min="10" max="100" value="70" />
+      </div>
+
+      <div class="row">
+        <div class="row-head">
+          <span>環境音の割合</span>
+          <span class="val" id="noiseMixVal">45%</span>
+        </div>
+        <input type="range" id="noiseMix" min="0" max="100" value="45" />
+      </div>
+
+      <div class="row">
+        <div class="row-head">
+          <span>環境音の種類</span>
+        </div>
+        <div class="seg-group seg-4" data-group="noiseType">
+          <button class="seg-btn active" data-val="rain">雨音風</button>
+          <button class="seg-btn" data-val="pink">ピンク</button>
+          <button class="seg-btn" data-val="brown">ブラウン</button>
+          <button class="seg-btn" data-val="none">なし</button>
+        </div>
+      </div>
+
+      <div class="row">
+        <div class="row-head">
+          <span>ベース周波数（高いほどスマホで聞こえやすい）</span>
+        </div>
+        <div class="seg-group seg-3" data-group="baseFreq">
+          <button class="seg-btn" data-val="130">低め 130Hz</button>
+          <button class="seg-btn active" data-val="180">標準 180Hz</button>
+          <button class="seg-btn" data-val="220">明瞭 220Hz</button>
+        </div>
+      </div>
+
+      <div class="test-grid">
+        <button class="btn-sub" id="testSleepBtn">▶ 入眠音をテスト</button>
+        <button class="btn-sub" id="testWakeBtn">▶ 起床音をテスト</button>
+      </div>
+    </section>
+
+    <!-- 睡眠フロー設定 -->
+    <section class="card">
+      <div class="card-title">
+        <span>寝落ち後の動作</span>
+      </div>
+
+      <div class="row">
+        <div class="row-head">
+          <span>入眠サポート時間</span>
+        </div>
+        <div class="seg-group seg-3" data-group="fallDuration">
+          <button class="seg-btn" data-val="30">30分</button>
+          <button class="seg-btn active" data-val="45">45分</button>
+          <button class="seg-btn" data-val="60">60分</button>
+        </div>
+      </div>
+
+      <div class="row">
+        <div class="row-head">
+          <span>寝落ち後〜起床30分前のモード</span>
+        </div>
+        <div class="seg-group seg-2" data-group="nightMode">
+          <button class="seg-btn active" data-val="silent">自動停止（無音待機）</button>
+          <button class="seg-btn" data-val="delta">極小デルタ波を継続</button>
+        </div>
+      </div>
+    </section>
+
+    <button class="btn-primary" id="startSleepBtn">睡眠モードを開始する</button>
+
+    <details>
+      <summary>
+        <span>テスト・運用のコツ（60秒クイック体験）</span>
+        <span>▼</span>
+      </summary>
+      <button class="demo-btn" id="startDemoBtn">⚡ 60秒で全フェーズを体験する</button>
+      <ul class="tips">
+        <li>開始後10秒で画面が真っ黒になり、誤タップを防止します。画面を伏せて充電しながらお使いください。</li>
+        <li>終了は「2秒間長押し」のみ反応します。</li>
+        <li>寝坊防止の保険として、iPhone標準アラームを起床時刻の2〜3分後にセットしておくと安心です。</li>
+        <li>ホーム画面追加（PWA）での画面スリープ防止は iOS 18.4以降対応です。画面が消えて止まる場合はSafariから開いてください。</li>
+      </ul>
+    </details>
+  </div>
+
+  <!-- 睡眠中フルスクリーン画面 -->
+  <div id="sleepOverlay">
+    <div class="sleep-ui" style="margin-top: 24px;">
+      <div class="phase-badge" id="phaseBadge">入眠サポート中</div>
+      <div class="big-clock" id="sleepClock">--:--</div>
+      <div class="target-info" id="targetInfo">起床予定 --:--</div>
+      <div class="wave-info" id="waveInfo">ビート: -- Hz / 音量: --%</div>
+      <div class="wake-lock-status" id="wakeLockStatus">画面スリープ防止: 確認中...</div>
+    </div>
+
+    <div id="alarmBox">
+      <button class="btn-alarm-stop" id="stopAlarmBtn">おはよう（終了する）</button>
+      <button class="btn-snooze" id="snoozeBtn">5分スヌーズ</button>
+    </div>
+
+    <div class="sleep-ui sleep-actions" id="sleepControls">
+      <button class="btn-dim" id="dimNowBtn">今すぐ真っ黒にする</button>
+      <button class="hold-btn" id="holdStopBtn">
+        <div class="hold-fill" id="holdFill"></div>
+        <span class="hold-label">2秒長押しで睡眠モードを終了</span>
+      </button>
+    </div>
+
+    <div class="hint-blackout">画面タップで時刻表示</div>
+  </div>
+
+  <script>
+    // ========= 1. ホーム画面アイコン動的生成 =========
+    (function generateAppIcon() {
+      try {
+        const c = document.createElement('canvas');
+        c.width = 180;
+        c.height = 180;
+        const ctx = c.getContext('2d');
+        const g = ctx.createLinearGradient(0, 0, 180, 180);
+        g.addColorStop(0, '#182447');
+        g.addColorStop(1, '#070b16');
+        ctx.fillStyle = g;
+        ctx.fillRect(0, 0, 180, 180);
+
+        // 星
+        ctx.fillStyle = 'rgba(220, 232, 255, 0.75)';
+        [[42, 46, 2.2], [136, 42, 2.5], [146, 78, 1.8], [52, 134, 1.6]].forEach(([x, y, r]) => {
+          ctx.beginPath();
+          ctx.arc(x, y, r, 0, Math.PI * 2);
+          ctx.fill();
+        });
+
+        // 三日月
+        ctx.fillStyle = '#f5d27a';
+        ctx.beginPath();
+        ctx.arc(90, 92, 44, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.fillStyle = '#0e162e';
+        ctx.beginPath();
+        ctx.arc(108, 82, 38, 0, Math.PI * 2);
+        ctx.fill();
+
+        document.getElementById('appleIcon').href = c.toDataURL('image/png');
+      } catch (_) {}
+    })();
+
+    // ========= 2. 状態管理 =========
+    const defaultSettings = {
+      wakeTime: '07:00',
+      masterVol: 70,
+      noiseMix: 45,
+      noiseType: 'rain',
+      baseFreq: 180,
+      fallDuration: 45,
+      nightMode: 'silent'
+    };
+
+    let settings = { ...defaultSettings };
+    try {
+      const saved = JSON.parse(localStorage.getItem('mySleepSettings_v2'));
+      if (saved) settings = { ...settings, ...saved };
+    } catch (_) {}
+
+    function saveSettings() {
+      try {
+        localStorage.setItem('mySleepSettings_v2', JSON.stringify(settings));
+      } catch (_) {}
+    }
+
+    // ========= 3. 音響エンジン (Web Audio API) =========
+    class SleepAudioEngine {
+      constructor() {
+        this.ctx = null;
+        this.isRunning = false;
+        this.alarmInterval = null;
+        this.nodes = {};
+      }
+
+      async init() {
+        try {
+          if ('audioSession' in navigator) {
+            navigator.audioSession.type = 'playback';
+          }
+        } catch (_) {}
+
+        if (!this.ctx) {
+          const AudioCtx = window.AudioContext || window.webkitAudioContext;
+          this.ctx = new AudioCtx();
+        }
+        if (this.ctx.state === 'suspended') {
+          await this.ctx.resume();
+        }
+      }
+
+      createNoiseBuffer(type) {
+        const sr = this.ctx.sampleRate;
+        const len = sr * 4;
+        const buf = this.ctx.createBuffer(1, len, sr);
+        const out = buf.getChannelData(0);
+
+        if (type === 'brown') {
+          let last = 0;
+          for (let i = 0; i < len; i++) {
+            const w = Math.random() * 2 - 1;
+            out[i] = (last + 0.02 * w) / 1.02;
+            last = out[i];
+            out[i] *= 3.2;
+          }
+        } else {
+          // pink & rain base (Paul Kellet pink noise)
+          let b0 = 0, b1 = 0, b2 = 0, b3 = 0, b4 = 0, b5 = 0, b6 = 0;
+          for (let i = 0; i < len; i++) {
+            const w = Math.random() * 2 - 1;
+            b0 = 0.99886 * b0 + w * 0.0555179;
+            b1 = 0.99332 * b1 + w * 0.0750759;
+            b2 = 0.96900 * b2 + w * 0.1538520;
+            b3 = 0.86650 * b3 + w * 0.3104856;
+            b4 = 0.55000 * b4 + w * 0.5329522;
+            b5 = -0.7616 * b5 - w * 0.0168980;
+            out[i] = (b0 + b1 + b2 + b3 + b4 + b5 + b6 + w * 0.5362) * 0.06;
+            b6 = w * 0.115926;
+          }
+        }
+        return buf;
+      }
+
+      async start({ baseFreq, beatFreq, noiseType, masterLevel, noiseRatio }) {
+        await this.init();
+        this.stop();
+
+        const ctx = this.ctx;
+        const now = ctx.currentTime;
+
+        // 音割れ防止＆スマホスピーカーで聞き取りやすいダイナミクス調整
+        const compressor = ctx.createDynamicsCompressor();
+        compressor.threshold.setValueAtTime(-14, now);
+        compressor.knee.setValueAtTime(18, now);
+        compressor.ratio.setValueAtTime(4, now);
+        compressor.attack.setValueAtTime(0.01, now);
+        compressor.release.setValueAtTime(0.25, now);
+
+        const masterGain = ctx.createGain();
+        // iOSのAudioContext維持用最小値 0.00001
+        masterGain.gain.setValueAtTime(Math.max(0.00001, masterLevel), now);
+        masterGain.connect(compressor);
+        compressor.connect(ctx.destination);
+
+        // モノラルビート用サイン波（基音2本＋スマホスピーカー視認用の薄い2倍音2本）
+        const beatGain = ctx.createGain();
+        beatGain.gain.setValueAtTime(0.62, now);
+        beatGain.connect(masterGain);
+
+        const osc1 = ctx.createOscillator();
+        const osc2 = ctx.createOscillator();
+        osc1.type = 'sine';
+        osc2.type = 'sine';
+        osc1.frequency.setValueAtTime(baseFreq, now);
+        osc2.frequency.setValueAtTime(baseFreq + beatFreq, now);
+
+        const osc1Gain = ctx.createGain();
+        const osc2Gain = ctx.createGain();
+        osc1Gain.gain.setValueAtTime(0.42, now);
+        osc2Gain.gain.setValueAtTime(0.42, now);
+        osc1.connect(osc1Gain).connect(beatGain);
+        osc2.connect(osc2Gain).connect(beatGain);
+
+        // 薄い倍音（スマホの小型スピーカーでも低音が痩せにくくする）
+        const harm1 = ctx.createOscillator();
+        const harm2 = ctx.createOscillator();
+        harm1.type = 'sine';
+        harm2.type = 'sine';
+        harm1.frequency.setValueAtTime(baseFreq * 2, now);
+        harm2.frequency.setValueAtTime((baseFreq + beatFreq) * 2, now);
+        const harmGain = ctx.createGain();
+        harmGain.gain.setValueAtTime(0.11, now);
+        harm1.connect(harmGain).connect(beatGain);
+        harm2.connect(harmGain);
+
+        osc1.start(now);
+        osc2.start(now);
+        harm1.start(now);
+        harm2.start(now);
+
+        // 環境音ノード
+        const noiseGain = ctx.createGain();
+        noiseGain.gain.setValueAtTime(noiseType === 'none' ? 0 : noiseRatio * 0.85, now);
+        noiseGain.connect(masterGain);
+
+        let noiseSrc = null;
+        let noiseFilter = null;
+        let rainLfo = null;
+
+        if (noiseType !== 'none') {
+          noiseSrc = ctx.createBufferSource();
+          noiseSrc.buffer = this.createNoiseBuffer(noiseType);
+          noiseSrc.loop = true;
+
+          noiseFilter = ctx.createBiquadFilter();
+          noiseFilter.type = 'lowpass';
+          noiseFilter.frequency.setValueAtTime(
+            noiseType === 'rain' ? 1400 : noiseType === 'brown' ? 500 : 2800,
+            now
+          );
+
+          if (noiseType === 'rain') {
+            // 雨音らしい緩やかな揺らぎ
+            rainLfo = ctx.createOscillator();
+            const lfoGain = ctx.createGain();
+            rainLfo.frequency.setValueAtTime(0.12, now);
+            lfoGain.gain.setValueAtTime(380, now);
+            rainLfo.connect(lfoGain).connect(noiseFilter.frequency);
+            rainLfo.start(now);
+          }
+
+          noiseSrc.connect(noiseFilter).connect(noiseGain);
+          noiseSrc.start(now);
+        }
+
+        this.nodes = {
+          masterGain, beatGain, noiseGain,
+          osc1, osc2, harm1, harm2,
+          noiseSrc, rainLfo,
+          currentNoiseType: noiseType
+        };
+        this.isRunning = true;
+      }
+
+      update({ baseFreq, beatFreq, masterLevel, noiseRatio, smoothSec = 0.4 }) {
+        if (!this.isRunning || !this.ctx) return;
+        const now = this.ctx.currentTime;
+        const t = now + smoothSec;
+
+        this.nodes.osc1.frequency.linearRampToValueAtTime(baseFreq, t);
+        this.nodes.osc2.frequency.linearRampToValueAtTime(baseFreq + beatFreq, t);
+        this.nodes.harm1.frequency.linearRampToValueAtTime(baseFreq * 2, t);
+        this.nodes.harm2.frequency.linearRampToValueAtTime((baseFreq + beatFreq) * 2, t);
+
+        const safeMaster = Math.max(0.00001, masterLevel);
+        this.nodes.masterGain.gain.cancelScheduledValues(now);
+        this.nodes.masterGain.gain.setValueAtTime(this.nodes.masterGain.gain.value, now);
+        this.nodes.masterGain.gain.linearRampToValueAtTime(safeMaster, t);
+
+        const nVol = this.nodes.currentNoiseType === 'none' ? 0 : noiseRatio * 0.85;
+        this.nodes.noiseGain.gain.cancelScheduledValues(now);
+        this.nodes.noiseGain.gain.setValueAtTime(this.nodes.noiseGain.gain.value, now);
+        this.nodes.noiseGain.gain.linearRampToValueAtTime(nVol, t);
+      }
+
+      playGentleChime(vol = 0.7) {
+        if (!this.ctx) return;
+        const ctx = this.ctx;
+        const now = ctx.currentTime;
+        // 優しいメジャー9thアルペジオ (C5, E5, G5, D6)
+        const freqs = [523.25, 659.25, 783.99, 1174.66];
+        freqs.forEach((f, idx) => {
+          const osc = ctx.createOscillator();
+          const g = ctx.createGain();
+          osc.type = 'sine';
+          const start = now + idx * 0.22;
+          osc.frequency.setValueAtTime(f, start);
+          g.gain.setValueAtTime(0.0001, start);
+          g.gain.exponentialRampToValueAtTime(Math.max(0.08, vol * 0.28), start + 0.06);
+          g.gain.exponentialRampToValueAtTime(0.0001, start + 2.2);
+          osc.connect(g).connect(ctx.destination);
+          osc.start(start);
+          osc.stop(start + 2.3);
+        });
+      }
+
+      startAlarmLoop(vol = 0.75) {
+        this.stopAlarmLoop();
+        this.playGentleChime(vol);
+        this.alarmInterval = setInterval(() => {
+          this.playGentleChime(vol);
+        }, 3200);
+      }
+
+      stopAlarmLoop() {
+        if (this.alarmInterval) {
+          clearInterval(this.alarmInterval);
+          this.alarmInterval = null;
+        }
+      }
+
+      stop() {
+        this.stopAlarmLoop();
+        if (!this.isRunning) return;
+        const n = this.nodes;
+        ['osc1', 'osc2', 'harm1', 'harm2', 'noiseSrc', 'rainLfo'].forEach(k => {
+          try { if (n[k]) n[k].stop(); } catch (_) {}
+        });
+        this.nodes = {};
+        this.isRunning = false;
+      }
+    }
+
+    const audio = new SleepAudioEngine();
+
+    // ========= 4. Wake Lock (画面スリープ防止) =========
+    let wakeLock = null;
+    async function requestWakeLock() {
+      const el = document.getElementById('wakeLockStatus');
+      if (!('wakeLock' in navigator)) {
+        el.textContent = '画面スリープ防止: 非対応ブラウザ（自動ロックをオフ推奨）';
+        return;
+      }
+      try {
+        wakeLock = await navigator.wakeLock.request('screen');
+        el.textContent = '画面スリープ防止: 有効（真っ黒画面で維持）';
+        wakeLock.addEventListener('release', () => {
+          if (session.active) {
+            el.textContent = '画面スリープ防止: 一時解除（復帰中）';
+          }
+        });
+      } catch (e) {
+        el.textContent = '画面スリープ防止: 取得不可（省電力モード確認）';
+      }
+    }
+
+    async function releaseWakeLock() {
+      try {
+        if (wakeLock) {
+          await wakeLock.release();
+          wakeLock = null;
+        }
+      } catch (_) {}
+    }
+
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState === 'visible' && session.active) {
+        requestWakeLock();
+        if (audio.ctx && audio.ctx.state === 'suspended') {
+          audio.ctx.resume().catch(() => {});
+        }
+      }
+    });
+
+    // ========= 5. UI初期化＆時刻計算 =========
+    const wakeTimeInput = document.getElementById('wakeTime');
+    const masterVolInput = document.getElementById('masterVol');
+    const noiseMixInput = document.getElementById('noiseMix');
+    const cycleGrid = document.getElementById('cycleGrid');
+
+    function pad(n) { return String(n).padStart(2, '0'); }
+    function fmtHM(d) { return `${pad(d.getHours())}:${pad(d.getMinutes())}`; }
+
+    function getTargetWakeDate(hhmm) {
+      const [h, m] = hhmm.split(':').map(Number);
+      const now = new Date();
+      const target = new Date(now);
+      target.setHours(h, m, 0, 0);
+      if (target.getTime() <= now.getTime() + 60000) {
+        target.setDate(target.getDate() + 1);
+      }
+      return target;
+    }
+
+    function renderCycles() {
+      const now = new Date();
+      const cycles = [
+        { count: 3, label: '4.5時間' },
+        { count: 4, label: '6時間' },
+        { count: 5, label: '7.5時間' },
+        { count: 6, label: '9時間' }
+      ];
+      cycleGrid.innerHTML = '';
+      cycles.forEach(c => {
+        const t = new Date(now.getTime() + (15 + c.count * 90) * 60000);
+        const hm = fmtHM(t);
+        const btn = document.createElement('button');
+        btn.className = 'cycle-btn' + (wakeTimeInput.value === hm ? ' active' : '');
+        btn.innerHTML = `<span class="cycle-time">${hm}</span><span class="cycle-label">${c.label}</span>`;
+        btn.onclick = () => {
+          wakeTimeInput.value = hm;
+          settings.wakeTime = hm;
+          saveSettings();
+          updateTimeDisplay();
+        };
+        cycleGrid.appendChild(btn);
+      });
+    }
+
+    function updateTimeDisplay() {
+      const now = new Date();
+      document.getElementById('nowClock').textContent = fmtHM(now);
+      const target = getTargetWakeDate(wakeTimeInput.value);
+      const diffMin = Math.round((target.getTime() - now.getTime()) / 60000);
+      const h = Math.floor(diffMin / 60);
+      const m = diffMin % 60;
+      document.getElementById('sleepEst').textContent = `${h}時間${pad(m)}分後`;
+      renderCycles();
+    }
+
+    // 初期値反映
+    wakeTimeInput.value = settings.wakeTime;
+    masterVolInput.value = settings.masterVol;
+    noiseMixInput.value = settings.noiseMix;
+    document.getElementById('masterVolVal').textContent = `${settings.masterVol}%`;
+    document.getElementById('noiseMixVal').textContent = `${settings.noiseMix}%`;
+
+    document.querySelectorAll('.seg-group').forEach(group => {
+      const key = group.dataset.group;
+      group.querySelectorAll('.seg-btn').forEach(btn => {
+        const isMatch = String(settings[key]) === String(btn.dataset.val);
+        btn.classList.toggle('active', isMatch);
+        btn.onclick = () => {
+          group.querySelectorAll('.seg-btn').forEach(b => b.classList.remove('active'));
+          btn.classList.add('active');
+          settings[key] = (key === 'baseFreq' || key === 'fallDuration') ? Number(btn.dataset.val) : btn.dataset.val;
+          saveSettings();
+          if (testMode) restartTestSound();
+        };
+      });
+    });
+
+    wakeTimeInput.addEventListener('change', () => {
+      settings.wakeTime = wakeTimeInput.value;
+      saveSettings();
+      updateTimeDisplay();
+    });
+
+    masterVolInput.addEventListener('input', () => {
+      settings.masterVol = Number(masterVolInput.value);
+      document.getElementById('masterVolVal').textContent = `${settings.masterVol}%`;
+      saveSettings();
+      if (testMode) applyLiveTestParams();
+    });
+
+    noiseMixInput.addEventListener('input', () => {
+      settings.noiseMix = Number(noiseMixInput.value);
+      document.getElementById('noiseMixVal').textContent = `${settings.noiseMix}%`;
+      saveSettings();
+      if (testMode) applyLiveTestParams();
+    });
+
+    updateTimeDisplay();
+    setInterval(updateTimeDisplay, 15000);
+
+    // ========= 6. テスト再生 =========
+    let testMode = null; // 'sleep' | 'wake' | null
+    const testSleepBtn = document.getElementById('testSleepBtn');
+    const testWakeBtn = document.getElementById('testWakeBtn');
+
+    function calcMasterGain(percent) {
+      // スピーカーで十分鳴るレンジ（0.05〜1.15）
+      return Math.pow(percent / 100, 1.35) * 1.15;
+    }
+
+    function applyLiveTestParams() {
+      if (!testMode || !audio.isRunning) return;
+      audio.update({
+        baseFreq: settings.baseFreq,
+        beatFreq: testMode === 'sleep' ? 3.0 : 16.0,
+        masterLevel: calcMasterGain(settings.masterVol),
+        noiseRatio: settings.noiseMix / 100,
+        smoothSec: 0.15
+      });
+    }
+
+    async function restartTestSound() {
+      const m = testMode;
+      stopTest();
+      if (m) await toggleTest(m);
+    }
+
+    function stopTest() {
+      testMode = null;
+      audio.stop();
+      testSleepBtn.classList.remove('playing');
+      testWakeBtn.classList.remove('playing');
+      testSleepBtn.textContent = '▶ 入眠音をテスト';
+      testWakeBtn.textContent = '▶ 起床音をテスト';
+    }
+
+    async function toggleTest(mode) {
+      if (testMode === mode) {
+        stopTest();
+        return;
+      }
+      stopTest();
+      testMode = mode;
+      await audio.start({
+        baseFreq: settings.baseFreq,
+        beatFreq: mode === 'sleep' ? 3.0 : 16.0,
+        noiseType: settings.noiseType,
+        masterLevel: calcMasterGain(settings.masterVol),
+        noiseRatio: settings.noiseMix / 100
+      });
+      if (mode === 'wake') {
+        audio.playGentleChime(settings.masterVol / 100);
+        testWakeBtn.classList.add('playing');
+        testWakeBtn.textContent = '■ 起床テスト停止';
+      } else {
+        testSleepBtn.classList.add('playing');
+        testSleepBtn.textContent = '■ 入眠テスト停止';
+      }
+    }
+
+    testSleepBtn.onclick = () => toggleTest('sleep');
+    testWakeBtn.onclick = () => toggleTest('wake');
+
+    // ========= 7. 睡眠セッション＆真っ黒待機 =========
+    const overlay = document.getElementById('sleepOverlay');
+    const alarmBox = document.getElementById('alarmBox');
+    const sleepControls = document.getElementById('sleepControls');
+    const phaseBadge = document.getElementById('phaseBadge');
+    const sleepClock = document.getElementById('sleepClock');
+    const targetInfo = document.getElementById('targetInfo');
+    const waveInfo = document.getElementById('waveInfo');
+
+    let session = {
+      active: false,
+      isDemo: false,
+      startMs: 0,
+      fallEndMs: 0,
+      wakeRampStartMs: 0,
+      targetWakeMs: 0,
+      alarmTriggered: false,
+      timer: null,
+      blackoutTimer: null
+    };
+
+    function scheduleBlackout(ms = 10000) {
+      clearTimeout(session.blackoutTimer);
+      if (!session.active || session.alarmTriggered) return;
+      session.blackoutTimer = setTimeout(() => {
+        if (session.active && !session.alarmTriggered) {
+          overlay.classList.add('blackout');
+        }
+      }, ms);
+    }
+
+    overlay.addEventListener('click', (e) => {
+      if (!session.active || session.alarmTriggered) return;
+      if (overlay.classList.contains('blackout')) {
+        overlay.classList.remove('blackout');
+        scheduleBlackout(6000);
+      } else if (e.target === overlay) {
+        scheduleBlackout(6000);
+      }
+    });
+
+    document.getElementById('dimNowBtn').onclick = (e) => {
+      e.stopPropagation();
+      clearTimeout(session.blackoutTimer);
+      overlay.classList.add('blackout');
+    };
+
+    async function startSession(isDemo = false) {
+      stopTest();
+      const now = Date.now();
+      session.active = true;
+      session.isDemo = isDemo;
+      session.startMs = now;
+      session.alarmTriggered = false;
+
+      if (isDemo) {
+        // 60秒体験：0-15s 入眠 / 15-25s 待機 / 25-50s 段階覚醒 / 50s- 起床アラーム
+        session.fallEndMs = now + 15000;
+        session.wakeRampStartMs = now + 25000;
+        session.targetWakeMs = now + 50000;
+        targetInfo.textContent = '⚡ 60秒デモモード（50秒後に起床音）';
+      } else {
+        const target = getTargetWakeDate(settings.wakeTime);
+        session.targetWakeMs = target.getTime();
+        const fallMs = settings.fallDuration * 60000;
+        const rampMs = 30 * 60000; // 起床30分前
+        session.wakeRampStartMs = Math.max(now + 10000, session.targetWakeMs - rampMs);
+        session.fallEndMs = Math.min(now + fallMs, session.wakeRampStartMs);
+        targetInfo.textContent = `起床予定 ${fmtHM(target)}（30分前から段階覚醒）`;
+      }
+
+      overlay.classList.remove('blackout');
+      overlay.classList.add('visible');
+      alarmBox.classList.remove('active');
+      sleepControls.style.display = 'flex';
+
+      await requestWakeLock();
+      await audio.start({
+        baseFreq: settings.baseFreq,
+        beatFreq: 10.0,
+        noiseType: settings.noiseType,
+        masterLevel: calcMasterGain(settings.masterVol),
+        noiseRatio: settings.noiseMix / 100
+      });
+
+      tickSession();
+      session.timer = setInterval(tickSession, 1000);
+      scheduleBlackout(isDemo ? 60000 : 10000);
+    }
+
+    function tickSession() {
+      if (!session.active) return;
+      const now = Date.now();
+      sleepClock.textContent = fmtHM(new Date(now));
+
+      const maxMaster = calcMasterGain(settings.masterVol);
+      const noiseRatio = settings.noiseMix / 100;
+
+      // 1. 起床時刻到達 → アラーム
+      if (now >= session.targetWakeMs) {
+        if (!session.alarmTriggered) {
+          session.alarmTriggered = true;
+          overlay.classList.remove('blackout');
+          clearTimeout(session.blackoutTimer);
+          alarmBox.classList.add('active');
+          sleepControls.style.display = 'none';
+          audio.update({
+            baseFreq: settings.baseFreq,
+            beatFreq: 18.0,
+            masterLevel: maxMaster * 0.85,
+            noiseRatio: noiseRatio * 0.4,
+            smoothSec: 0.5
+          });
+          audio.startAlarmLoop(Math.max(0.5, settings.masterVol / 100));
+        }
+        phaseBadge.textContent = '起床時刻です';
+        waveInfo.textContent = 'ベータ波 18.0 Hz / アラーム鳴動中';
+        return;
+      }
+
+      // 2. 起床30分前〜起床 → 段階的覚醒フェーズ
+      if (now >= session.wakeRampStartMs) {
+        const p = Math.min(1, Math.max(0, (now - session.wakeRampStartMs) / Math.max(1, session.targetWakeMs - session.wakeRampStartMs)));
+        // デルタ(2Hz) -> アルファ(10Hz) -> ベータ(18Hz)
+        const beatFreq = 2.0 + p * 16.0;
+        const startVol = settings.nightMode === 'delta' ? maxMaster * 0.14 : 0.00001;
+        const level = startVol + Math.pow(p, 1.4) * (maxMaster - startVol);
+
+        audio.update({
+          baseFreq: settings.baseFreq,
+          beatFreq,
+          masterLevel: level,
+          noiseRatio: noiseRatio * (0.3 + 0.5 * p),
+          smoothSec: 0.9
+        });
+        phaseBadge.textContent = '段階的覚醒中（起床準備）';
+        waveInfo.textContent = `ビート: ${beatFreq.toFixed(1)} Hz（覚醒誘導） / 出力: ${Math.round(p * 100)}%`;
+        return;
+      }
+
+      // 3. 入眠フェーズ
+      if (now < session.fallEndMs) {
+        const p = Math.min(1, Math.max(0, (now - session.startMs) / Math.max(1, session.fallEndMs - session.startMs)));
+        // 10Hz(アルファ) -> 4Hz(シータ) -> 2Hz(デルタ)
+        const beatFreq = p < 0.5 ? (10.0 - (p / 0.5) * 6.0) : (4.0 - ((p - 0.5) / 0.5) * 2.0);
+        // 最後の20%で緩やかにフェードアウト
+        let volFactor = 1.0;
+        if (p > 0.8) {
+          const fp = (p - 0.8) / 0.2;
+          const endFactor = settings.nightMode === 'delta' ? 0.14 : 0.00001;
+          volFactor = 1.0 - fp * (1.0 - endFactor);
+        }
+
+        audio.update({
+          baseFreq: settings.baseFreq,
+          beatFreq,
+          masterLevel: Math.max(0.00001, maxMaster * volFactor),
+          noiseRatio,
+          smoothSec: 0.9
+        });
+        const remMin = Math.ceil((session.fallEndMs - now) / 60000);
+        phaseBadge.textContent = session.isDemo ? '入眠誘導中（デモ）' : `入眠サポート中（残り約${remMin}分）`;
+        waveInfo.textContent = `ビート: ${beatFreq.toFixed(1)} Hz / 出力: ${Math.round(volFactor * 100)}%`;
+        return;
+      }
+
+      // 4. 寝落ち後〜起床30分前（待機フェーズ）
+      if (settings.nightMode === 'delta') {
+        audio.update({
+          baseFreq: settings.baseFreq,
+          beatFreq: 2.0,
+          masterLevel: maxMaster * 0.14,
+          noiseRatio: noiseRatio * 0.4,
+          smoothSec: 0.9
+        });
+        phaseBadge.textContent = '熟睡サポート中（極小デルタ波）';
+        waveInfo.textContent = 'ビート: 2.0 Hz（デルタ波） / 出力: 極小';
+      } else {
+        audio.update({
+          baseFreq: settings.baseFreq,
+          beatFreq: 2.0,
+          masterLevel: 0.00001,
+          noiseRatio: 0,
+          smoothSec: 0.9
+        });
+        phaseBadge.textContent = '自動停止済み（無音待機中）';
+        waveInfo.textContent = '音声停止中・起床30分前に自動再開します';
+      }
+    }
+
+    function stopSession() {
+      session.active = false;
+      clearInterval(session.timer);
+      clearTimeout(session.blackoutTimer);
+      audio.stop();
+      releaseWakeLock();
+      overlay.classList.remove('visible', 'blackout');
+      alarmBox.classList.remove('active');
+    }
+
+    document.getElementById('startSleepBtn').onclick = () => startSession(false);
+    document.getElementById('startDemoBtn').onclick = () => startSession(true);
+    document.getElementById('stopAlarmBtn').onclick = stopSession;
+
+    document.getElementById('snoozeBtn').onclick = () => {
+      audio.stopAlarmLoop();
+      session.alarmTriggered = false;
+      session.targetWakeMs = Date.now() + (session.isDemo ? 10000 : 5 * 60000);
+      session.wakeRampStartMs = Date.now();
+      alarmBox.classList.remove('active');
+      sleepControls.style.display = 'flex';
+      targetInfo.textContent = session.isDemo ? '10秒スヌーズ中' : `5分スヌーズ（${fmtHM(new Date(session.targetWakeMs))}に再通知）`;
+      scheduleBlackout(5000);
+    };
+
+    // ========= 8. 2秒長押し終了 =========
+    const holdBtn = document.getElementById('holdStopBtn');
+    const holdFill = document.getElementById('holdFill');
+    let holdRaf = null;
+    let holdStart = 0;
+
+    function startHold(e) {
+      e.stopPropagation();
+      e.preventDefault();
+      holdStart = performance.now();
+      function step(now) {
+        const p = Math.min(1, (now - holdStart) / 2000);
+        holdFill.style.width = `${p * 100}%`;
+        if (p >= 1) {
+          cancelHold();
+          stopSession();
+        } else {
+          holdRaf = requestAnimationFrame(step);
+        }
+      }
+      holdRaf = requestAnimationFrame(step);
+    }
+
+    function cancelHold() {
+      if (holdRaf) cancelAnimationFrame(holdRaf);
+      holdRaf = null;
+      holdFill.style.width = '0%';
+    }
+
+    holdBtn.addEventListener('touchstart', startHold, { passive: false });
+    holdBtn.addEventListener('mousedown', startHold);
+    ['touchend', 'touchcancel', 'mouseup', 'mouseleave'].forEach(ev => {
+      holdBtn.addEventListener(ev, cancelHold);
+    });
+  </script>
+</body>
+</html>
