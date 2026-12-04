@@ -3,16 +3,17 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <meta name="theme-color" content="#141416" />
+  <meta name="theme-color" content="#06070c" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="AURA Sound" />
   <link id="appleIcon" rel="apple-touch-icon" sizes="180x180" href="" />
-  <title>AURA — Adaptive Soundscape & Nocturne Sleep Studio</title>
+  <link id="pwaManifest" rel="manifest" href="" />
+  <title>AURA — おやすみ＆集中サウンド</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&family=Lora:wght@400;500;600&display=swap" rel="stylesheet" />
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
   <script>
@@ -25,10 +26,10 @@
             mono: ['JetBrains Mono', 'ui-monospace', 'SFMono-Regular', 'monospace'],
           },
           colors: {
-            obsidian: '#141416',
-            surface: '#1c1c1e',
-            elevated: '#242428',
-            hairline: '#2c2c30',
+            obsidian: '#06070c',
+            surface: '#0f111a',
+            elevated: '#181c29',
+            hairline: '#262b3d',
           }
         }
       }
@@ -36,22 +37,22 @@
   </script>
   <style>
     :root {
-      --bg: #141416;
-      --surface: #1c1c1e;
-      --elevated: #242428;
-      --border: rgba(255, 255, 255, 0.08);
+      --bg: #06070c;
+      --surface: #0f111a;
+      --elevated: #181c29;
+      --border: rgba(255, 255, 255, 0.09);
       --accent: #7dd3fc;
       --accent-soft: rgba(125, 211, 252, 0.14);
-      --indigo: #8ca2e8;
-      --indigo-soft: rgba(140, 162, 232, 0.14);
-      --indigo-border: rgba(140, 162, 232, 0.45);
-      --dawn: #d8a466;
-      --dawn-soft: rgba(216, 164, 102, 0.15);
-      --dawn-border: rgba(216, 164, 102, 0.48);
-      --sage: #68b8a0;
-      --sage-soft: rgba(104, 184, 160, 0.15);
-      --sage-border: rgba(104, 184, 160, 0.45);
-      --spring: cubic-bezier(0.34, 1.4, 0.64, 1);
+      --indigo: #94aaf2;
+      --indigo-soft: rgba(148, 170, 242, 0.15);
+      --indigo-border: rgba(148, 170, 242, 0.48);
+      --dawn: #e2b174;
+      --dawn-soft: rgba(226, 177, 116, 0.16);
+      --dawn-border: rgba(226, 177, 116, 0.5);
+      --sage: #6cc2a8;
+      --sage-soft: rgba(108, 194, 168, 0.16);
+      --sage-border: rgba(108, 194, 168, 0.48);
+      --spring: cubic-bezier(0.34, 1.32, 0.64, 1);
       --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
     }
 
@@ -60,13 +61,23 @@
       -webkit-tap-highlight-color: transparent;
     }
 
+    html {
+      scroll-behavior: smooth;
+    }
+
     html, body {
       background-color: var(--bg);
-      color: #f4f4f5;
+      background-image:
+        radial-gradient(ellipse 80% 45% at 50% -10%, rgba(124, 148, 224, 0.16), transparent 65%),
+        radial-gradient(ellipse 60% 40% at 85% 95%, rgba(216, 164, 102, 0.08), transparent 60%);
+      background-attachment: fixed;
+      color: #f5f6fa;
       font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Hiragino Sans', sans-serif;
       margin: 0;
       padding: 0;
-      min-height: 100vh;
+      min-height: 100dvh;
+      overscroll-behavior-y: contain;
+      -webkit-font-smoothing: antialiased;
       overflow-x: hidden;
     }
 
@@ -107,10 +118,15 @@
     }
 
     .glass-card {
-      background: rgba(28, 28, 30, 0.8);
-      backdrop-filter: blur(18px);
-      -webkit-backdrop-filter: blur(18px);
-      border: 1px solid rgba(255, 255, 255, 0.08);
+      background: linear-gradient(165deg, rgba(19, 22, 33, 0.9) 0%, rgba(12, 14, 21, 0.94) 100%);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border: 1px solid rgba(255, 255, 255, 0.085);
+      box-shadow: 0 14px 36px rgba(0, 0, 0, 0.42), inset 0 1px 0 rgba(255, 255, 255, 0.065);
+    }
+
+    .font-serif-display {
+      font-family: 'Lora', Georgia, 'Hiragino Mincho ProN', serif;
     }
 
     .mode-pill {
@@ -128,9 +144,10 @@
       display: grid;
       grid-template-columns: 1fr 1fr;
       padding: 4px;
-      border-radius: 16px;
-      background: #101013;
-      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 9999px;
+      background: rgba(11, 13, 20, 0.92);
+      border: 1px solid rgba(255, 255, 255, 0.09);
+      box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.4);
     }
 
     .workspace-tab-pill {
@@ -139,10 +156,10 @@
       bottom: 4px;
       left: 4px;
       width: calc((100% - 8px) / 2);
-      border-radius: 12px;
-      background: #24242a;
-      border: 1px solid rgba(255, 255, 255, 0.12);
-      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.35);
+      border-radius: 9999px;
+      background: linear-gradient(135deg, rgba(148, 170, 242, 0.22) 0%, rgba(30, 35, 52, 0.96) 100%);
+      border: 1px solid rgba(148, 170, 242, 0.35);
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.4);
       transition: transform 0.38s var(--spring);
       pointer-events: none;
     }
@@ -180,11 +197,12 @@
       width: 100%;
       background: transparent;
       border: none;
-      color: #f4f4f5;
-      font-size: 38px;
-      font-weight: 800;
+      color: #f8f9fc;
+      font-family: 'Lora', 'Inter', serif;
+      font-size: 46px;
+      font-weight: 500;
       font-variant-numeric: tabular-nums;
-      letter-spacing: 0.02em;
+      letter-spacing: 0.03em;
       text-align: center;
       outline: none;
       color-scheme: dark;
@@ -432,6 +450,76 @@
     ::-webkit-scrollbar-track { background: #141416; }
     ::-webkit-scrollbar-thumb { background: #2c2c30; border-radius: 999px; }
     ::-webkit-scrollbar-thumb:hover { background: #3f3f46; }
+
+    /* ==================== UI/UX Pro Max Nocturne Polish ==================== */
+    button, [role="button"], [role="tab"], [role="switch"], summary, select, a {
+      cursor: pointer;
+    }
+
+    button:focus-visible,
+    [role="button"]:focus-visible,
+    [role="tab"]:focus-visible,
+    [role="switch"]:focus-visible,
+    summary:focus-visible,
+    input:focus-visible,
+    select:focus-visible,
+    a:focus-visible {
+      outline: 2px solid var(--indigo);
+      outline-offset: 2px;
+    }
+
+    .workspace-tab-btn {
+      min-height: 44px;
+    }
+
+    .mode-pill, .ns-chip, #nsStartSleepBtn, #nsQuickSleepTestBtn, #nsQuickWakeTestBtn, #nsStartDemoBtn {
+      min-height: 44px;
+    }
+
+    /* High-contrast muted text on dark nocturnal surfaces (WCAG 7:1+) */
+    .text-zinc-400 {
+      color: #a6adbf !important;
+    }
+    .text-zinc-500 {
+      color: #8f96aa !important;
+    }
+
+    /* Larger touch-friendly sliders */
+    input[type="range"].aura-slider {
+      height: 7px;
+      touch-action: pan-y;
+    }
+    input[type="range"].aura-slider::-webkit-slider-thumb {
+      width: 22px;
+      height: 22px;
+    }
+    input[type="range"].aura-slider::-moz-range-thumb {
+      width: 22px;
+      height: 22px;
+    }
+
+    /* Clean disclosure accordions */
+    details.uupm-disclosure > summary {
+      list-style: none;
+    }
+    details.uupm-disclosure > summary::-webkit-details-marker {
+      display: none;
+    }
+    details.uupm-disclosure[open] .uupm-chevron {
+      transform: rotate(180deg);
+    }
+    .uupm-chevron {
+      transition: transform 0.25s var(--ease-out);
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto; }
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+      }
+    }
   </style>
 </head>
 <body class="bg-obsidian text-zinc-100 antialiased selection:bg-sky-500/30">
@@ -447,10 +535,10 @@
         </div>
         <div class="min-w-0">
           <div class="flex items-center gap-2">
-            <h1 class="text-base sm:text-lg font-semibold tracking-tight text-white truncate">AURA</h1>
-            <span class="text-[10px] font-mono uppercase tracking-widest px-1.5 py-0.5 rounded bg-white/5 text-zinc-400 border border-white/10">Focus &amp; Nocturne Sleep</span>
+            <h1 class="font-serif-display text-lg sm:text-xl font-medium tracking-wide text-white truncate">AURA</h1>
+            <span class="text-[11px] font-medium px-2 py-0.5 rounded-full bg-indigo-400/10 text-[#b7c6f7] border border-indigo-300/20">おやすみ＆集中</span>
           </div>
-          <p id="circadianStatus" class="text-xs text-zinc-400 truncate">サーカディアン同調: 読み込み中...</p>
+          <p id="circadianStatus" class="text-xs text-zinc-400 truncate mt-0.5">時間帯に合わせた音を読み込み中...</p>
         </div>
       </div>
 
@@ -468,15 +556,15 @@
 
     <!-- Primary Workspace Switcher (Focus Studio vs Nocturne Sleep) -->
     <div class="mt-4 max-w-md w-full mx-auto zen-hide">
-      <div class="workspace-tab-shell" role="tablist" aria-label="ワークスペース切替">
+      <div class="workspace-tab-shell" role="tablist" aria-label="モード切替">
         <div id="wsTabPill" class="workspace-tab-pill"></div>
-        <button id="btnWsFocus" type="button" role="tab" aria-selected="true" data-ws="focus" class="workspace-tab-btn active">
-          <i data-lucide="sparkles" class="w-3.5 h-3.5"></i>
-          <span>Focus Studio</span>
+        <button id="btnWsSleep" type="button" role="tab" aria-selected="true" data-ws="sleep" class="workspace-tab-btn active">
+          <i data-lucide="moon" class="w-4 h-4"></i>
+          <span>おやすみ</span>
         </button>
-        <button id="btnWsSleep" type="button" role="tab" aria-selected="false" data-ws="sleep" class="workspace-tab-btn">
-          <i data-lucide="moon" class="w-3.5 h-3.5"></i>
-          <span>Nocturne Sleep</span>
+        <button id="btnWsFocus" type="button" role="tab" aria-selected="false" data-ws="focus" class="workspace-tab-btn">
+          <i data-lucide="sparkles" class="w-4 h-4"></i>
+          <span>作業・集中</span>
         </button>
       </div>
     </div>
@@ -497,15 +585,15 @@
       <nav aria-label="サウンドスケープモード" class="mt-4 flex items-center gap-2 overflow-x-auto pb-1 zen-hide">
         <button type="button" data-mode="focus" class="mode-pill active shrink-0 inline-flex items-center gap-2 px-3.5 py-2 rounded-full text-xs sm:text-sm font-medium bg-surface border border-white/10 text-zinc-300 hover:text-white">
           <i data-lucide="crosshair" class="w-3.5 h-3.5"></i>
-          <span>Focus</span>
+          <span>集中</span>
         </button>
         <button type="button" data-mode="study" class="mode-pill shrink-0 inline-flex items-center gap-2 px-3.5 py-2 rounded-full text-xs sm:text-sm font-medium bg-surface border border-white/10 text-zinc-300 hover:text-white">
           <i data-lucide="book-open" class="w-3.5 h-3.5"></i>
-          <span>Deep Study</span>
+          <span>深い学習</span>
         </button>
         <button type="button" data-mode="relax" class="mode-pill shrink-0 inline-flex items-center gap-2 px-3.5 py-2 rounded-full text-xs sm:text-sm font-medium bg-surface border border-white/10 text-zinc-300 hover:text-white">
           <i data-lucide="wind" class="w-3.5 h-3.5"></i>
-          <span>Relax</span>
+          <span>リラックス</span>
         </button>
         <button type="button" data-mode="auto" class="mode-pill shrink-0 inline-flex items-center gap-2 px-3.5 py-2 rounded-full text-xs sm:text-sm font-medium bg-surface border border-white/10 text-zinc-300 hover:text-white">
           <i data-lucide="sun-moon" class="w-3.5 h-3.5"></i>
@@ -538,7 +626,7 @@
               <canvas id="visualizerCanvas" class="w-full h-full block"></canvas>
               <button id="btnPlayToggle" type="button" aria-label="再生または一時停止" class="group absolute inset-0 m-auto w-20 h-20 sm:w-24 sm:h-24 rounded-full bg-obsidian/80 hover:bg-obsidian/95 border border-white/15 hover:border-white/30 backdrop-blur-md flex flex-col items-center justify-center shadow-2xl transition-all duration-300 active:scale-95">
                 <i id="playIcon" data-lucide="play" class="w-7 h-7 sm:w-8 sm:h-8 text-white fill-white translate-x-0.5 transition-transform group-hover:scale-110"></i>
-                <span id="playBtnText" class="mt-1 text-[10px] font-mono uppercase tracking-widest text-zinc-300">PLAY</span>
+                <span id="playBtnText" class="mt-1 text-[11px] font-mono uppercase tracking-widest text-zinc-300">PLAY</span>
               </button>
             </div>
 
@@ -598,7 +686,7 @@
               </div>
               <div class="flex items-center gap-3 text-right">
                 <div>
-                  <div class="text-[10px] font-mono uppercase tracking-wider text-zinc-500">今日の累計</div>
+                  <div class="text-[11px] font-mono uppercase tracking-wider text-zinc-500">今日の累計</div>
                   <div id="todayFocusStat" class="text-sm font-mono font-semibold text-white">0分 · 0回</div>
                 </div>
               </div>
@@ -642,23 +730,26 @@
           </div>
         </section>
 
-        <!-- Right Column: 6-Layer Real-Time Sound Mixer + Custom Presets -->
+        <!-- Right Column: Collapsible Sound Mixer + Custom Presets -->
         <aside class="lg:col-span-5 flex flex-col gap-5 zen-hide">
-          <div class="glass-card rounded-3xl p-5 sm:p-6">
-            <div class="flex items-center justify-between gap-2 mb-4">
+          <details class="uupm-disclosure glass-card rounded-3xl p-5 sm:p-6">
+            <summary class="flex items-center justify-between gap-2 select-none">
               <div class="flex items-center gap-2.5">
-                <div class="w-8 h-8 rounded-xl bg-white/5 border border-white/10 flex items-center justify-center text-sky-300">
-                  <i data-lucide="audio-waveform" class="w-4 h-4"></i>
+                <div class="w-9 h-9 rounded-xl bg-white/5 border border-white/10 flex items-center justify-center text-sky-300">
+                  <i data-lucide="sliders" class="w-4 h-4"></i>
                 </div>
                 <div>
-                  <h3 class="text-sm font-semibold text-white">リアルタイム音源ミキサー</h3>
-                  <p class="text-[11px] text-zinc-400">6レイヤーすべてブラウザ内で即時合成</p>
+                  <h3 class="text-sm font-semibold text-white">音を細かく調整する</h3>
+                  <p class="text-xs text-zinc-400">6つの音のバランスを個別に変更</p>
                 </div>
               </div>
-              <button id="btnResetMix" type="button" class="text-[11px] text-zinc-400 hover:text-white px-2.5 py-1 rounded-lg bg-white/5 hover:bg-white/10 transition">初期値へ</button>
-            </div>
+              <div class="flex items-center gap-2">
+                <button id="btnResetMix" type="button" class="text-xs text-zinc-300 hover:text-white px-3 py-1.5 rounded-lg bg-white/5 hover:bg-white/10 transition">初期値へ</button>
+                <i data-lucide="chevron-down" class="uupm-chevron w-4 h-4 text-zinc-400"></i>
+              </div>
+            </summary>
 
-            <div class="space-y-4">
+            <div class="space-y-4 mt-4 pt-4 border-t border-white/10">
               <div class="bg-obsidian/60 rounded-2xl p-3.5 border border-white/5">
                 <div class="flex items-center justify-between text-xs mb-2">
                   <div class="flex items-center gap-2 font-medium text-zinc-200">
@@ -739,10 +830,10 @@
                   <span id="valBinaural" class="font-mono text-zinc-400">20%</span>
                 </div>
                 <input id="mixBinaural" type="range" min="0" max="100" value="20" class="aura-slider" />
-                <p class="mt-1.5 text-[10px] text-zinc-500">左右の微小な周波数差を合成（ステレオイヤホン推奨）</p>
+                <p class="mt-1.5 text-[11px] text-zinc-400">イヤホン使用時にゆったりとしたリズムを加えます</p>
               </div>
             </div>
-          </div>
+          </details>
 
           <!-- Custom Presets Panel -->
           <div class="glass-card rounded-3xl p-5 sm:p-6">
@@ -771,23 +862,27 @@
     <div id="wsSleepView" class="hidden mt-5 flex-1 grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
       <!-- Left Column: Wake Time + Sleep Options + Start Sleep CTA + 60s Demo -->
       <section class="lg:col-span-6 flex flex-col gap-5">
-        <!-- Wake-up Time & 90-Min Cycle Card -->
-        <div class="glass-card rounded-3xl p-5 sm:p-6">
-          <div class="flex items-center justify-between gap-2 mb-3">
-            <h2 class="text-sm font-semibold text-white">起床時刻 ＆ 睡眠サイクル</h2>
-            <span class="text-[11px] text-zinc-400">入眠15分＋90分サイクル提案</span>
+        <!-- Wake-up Time & 90-Min Cycle Hero Card -->
+        <div class="glass-card rounded-3xl p-5 sm:p-6 relative overflow-hidden">
+          <div class="flex items-center justify-between gap-2 mb-4">
+            <div class="flex items-center gap-2">
+              <i data-lucide="sunrise" class="w-4 h-4 text-[#e2b174]"></i>
+              <h2 class="text-sm font-semibold text-white">明日の起床時刻</h2>
+            </div>
+            <span class="text-[11px] font-medium px-2.5 py-1 rounded-full bg-[#e2b174]/10 text-[#e2b174] border border-[#e2b174]/25">30分前から段階覚醒</span>
           </div>
 
-          <div class="flex items-center justify-between gap-3 mb-4">
-            <div class="flex-1 bg-obsidian border border-white/10 rounded-2xl px-4 py-2 flex items-center justify-center">
-              <input type="time" id="nsWakeTimeInput" class="wake-input" value="07:15" aria-label="起床時刻" />
-            </div>
-            <div class="text-right shrink-0">
-              <div id="nsWakeCountdown" class="text-base sm:text-lg font-bold text-[#d8a466] tabular-nums">7時間28分後</div>
-              <div class="text-[11px] text-zinc-400 mt-1 leading-snug">起床30分前から<br />段階覚醒を開始</div>
+          <div class="bg-[#080a12]/90 border border-white/10 rounded-2xl px-4 py-4 mb-4 text-center shadow-inner">
+            <input type="time" id="nsWakeTimeInput" class="wake-input" value="07:15" aria-label="起床時刻" />
+            <div class="mt-2 flex items-center justify-center gap-2 text-xs">
+              <span class="text-zinc-400">起床まで</span>
+              <span id="nsWakeCountdown" class="font-semibold text-[#e2b174] tabular-nums text-sm">7時間28分後</span>
             </div>
           </div>
 
+          <div class="flex items-center justify-between mb-2">
+            <span class="text-xs font-medium text-zinc-400">今から寝るおすすめ時刻（90分周期）</span>
+          </div>
           <div id="nsCycleGrid" class="grid grid-cols-4 gap-2"></div>
         </div>
 
@@ -819,9 +914,12 @@
           </div>
 
           <!-- Primary Sleep CTA -->
-          <button type="button" id="nsStartSleepBtn" class="w-full py-4 px-5 rounded-2xl font-bold text-sm sm:text-base text-white flex items-center justify-center gap-2.5 shadow-xl transition active:scale-[0.98]" style="background: linear-gradient(135deg, #748cd8 0%, #4b5d9e 100%); border: 1px solid rgba(170,188,250,0.35);">
-            <i data-lucide="moon" class="w-4 h-4"></i>
-            <span>今夜の睡眠を開始する（OLED暗転＋段階覚醒）</span>
+          <button type="button" id="nsStartSleepBtn" class="w-full py-4 px-5 rounded-2xl font-semibold text-base text-white flex flex-col items-center justify-center gap-0.5 shadow-xl transition active:scale-[0.98]" style="background: linear-gradient(135deg, #6b84d6 0%, #425496 100%); border: 1px solid rgba(182,198,255,0.38); box-shadow: 0 12px 30px rgba(74, 96, 174, 0.35);">
+            <span class="inline-flex items-center gap-2">
+              <i data-lucide="moon" class="w-4 h-4"></i>
+              <span>おやすみモードを開始</span>
+            </span>
+            <span class="text-[11px] font-normal text-indigo-100/80">画面暗転・起床30分前からやさしく覚醒</span>
           </button>
 
           <!-- Quick Test Row -->
@@ -837,38 +935,43 @@
           </div>
         </div>
 
-        <!-- 60-Second Full-Phase Demo Card -->
-        <div class="glass-card rounded-3xl p-5 sm:p-6">
-          <div class="flex items-center justify-between gap-2 mb-2">
-            <h3 class="text-sm font-semibold text-white">60秒で全フェーズを体験する</h3>
-            <span class="text-[11px] font-mono text-zinc-400">動作・音量テスト</span>
+        <!-- 60-Second Full-Phase Demo Accordion (Collapsed by default) -->
+        <details class="uupm-disclosure glass-card rounded-3xl p-4 sm:p-5">
+          <summary class="flex items-center justify-between gap-2 select-none">
+            <div class="flex items-center gap-2.5">
+              <i data-lucide="zap" class="w-4 h-4 text-[#e2b174]"></i>
+              <div>
+                <h3 class="text-sm font-semibold text-white">動作・音量テスト（60秒デモ）</h3>
+                <p class="text-[11px] text-zinc-400">入眠から起床チャイムまでを一通り確認</p>
+              </div>
+            </div>
+            <i data-lucide="chevron-down" class="uupm-chevron w-4 h-4 text-zinc-400"></i>
+          </summary>
+          <div class="mt-4 pt-3 border-t border-white/10">
+            <div class="grid grid-cols-4 gap-2 mb-3">
+              <div class="bg-obsidian border border-white/5 rounded-xl p-2 text-center">
+                <div class="text-[11px] font-mono font-semibold text-[#94aaf2]">0-20秒</div>
+                <div class="text-[11px] font-medium text-zinc-200 mt-0.5">入眠</div>
+              </div>
+              <div class="bg-obsidian border border-white/5 rounded-xl p-2 text-center">
+                <div class="text-[11px] font-mono font-semibold text-[#94aaf2]">20-35秒</div>
+                <div class="text-[11px] font-medium text-zinc-200 mt-0.5">待機</div>
+              </div>
+              <div class="bg-obsidian border border-white/5 rounded-xl p-2 text-center">
+                <div class="text-[11px] font-mono font-semibold text-[#e2b174]">35-50秒</div>
+                <div class="text-[11px] font-medium text-zinc-200 mt-0.5">段階覚醒</div>
+              </div>
+              <div class="bg-obsidian border border-white/5 rounded-xl p-2 text-center">
+                <div class="text-[11px] font-mono font-semibold text-[#e2b174]">50-60秒</div>
+                <div class="text-[11px] font-medium text-zinc-200 mt-0.5">起床音</div>
+              </div>
+            </div>
+            <button type="button" id="nsStartDemoBtn" class="w-full py-2.5 px-4 rounded-xl text-xs font-semibold bg-white/10 hover:bg-white/15 border border-white/15 text-white flex items-center justify-center gap-2 transition">
+              <i data-lucide="play" class="w-3.5 h-3.5 text-[#e2b174]"></i>
+              <span>60秒デモを開始する</span>
+            </button>
           </div>
-          <p class="text-xs text-zinc-400 leading-relaxed">
-            入眠フェードアウト → 無音待機 → 朝焼け段階覚醒 → 起床チャイムまでの一晩の流れを60秒でテストできます。
-          </p>
-          <div class="grid grid-cols-4 gap-2 my-3">
-            <div class="bg-obsidian border border-white/5 rounded-xl p-2 text-center">
-              <div class="text-[10px] font-mono font-semibold text-[#8ca2e8]">0-20秒</div>
-              <div class="text-[11px] font-medium text-zinc-200 mt-0.5">入眠</div>
-            </div>
-            <div class="bg-obsidian border border-white/5 rounded-xl p-2 text-center">
-              <div class="text-[10px] font-mono font-semibold text-[#8ca2e8]">20-35秒</div>
-              <div class="text-[11px] font-medium text-zinc-200 mt-0.5">待機</div>
-            </div>
-            <div class="bg-obsidian border border-white/5 rounded-xl p-2 text-center">
-              <div class="text-[10px] font-mono font-semibold text-[#d8a466]">35-50秒</div>
-              <div class="text-[11px] font-medium text-zinc-200 mt-0.5">段階覚醒</div>
-            </div>
-            <div class="bg-obsidian border border-white/5 rounded-xl p-2 text-center">
-              <div class="text-[10px] font-mono font-semibold text-[#d8a466]">50-60秒</div>
-              <div class="text-[11px] font-medium text-zinc-200 mt-0.5">起床音</div>
-            </div>
-          </div>
-          <button type="button" id="nsStartDemoBtn" class="w-full py-2.5 px-4 rounded-xl text-xs font-semibold bg-white/10 hover:bg-white/15 border border-white/15 text-white flex items-center justify-center gap-2 transition">
-            <i data-lucide="zap" class="w-3.5 h-3.5 text-[#d8a466]"></i>
-            <span>60秒デモを開始する</span>
-          </button>
-        </div>
+        </details>
       </section>
 
       <!-- Right Column: Condition Mixes + 4 Animated SVG Night Scenes + Fine-Tune Accordion -->
@@ -881,7 +984,7 @@
               <p class="text-[11px] text-zinc-400">タップで即座に配合＆試聴</p>
             </div>
             <div class="flex items-center gap-2">
-              <span class="text-[11px] text-zinc-400">音量</span>
+              <span class="text-[11px] text-zinc-400 whitespace-nowrap shrink-0">音量</span>
               <input id="nsMasterVolSlider" type="range" min="5" max="100" value="48" class="aura-slider w-20" aria-label="睡眠音量" />
               <span id="nsMasterVolVal" class="text-[11px] font-mono text-zinc-200 w-8 text-right">48%</span>
             </div>
@@ -892,7 +995,7 @@
               <div class="min-w-0">
                 <div class="text-xs font-bold text-white flex flex-wrap items-center gap-1.5">
                   <span>今夜のおまかせ</span>
-                  <span id="nsTimeReasonBadge" class="text-[10px] font-semibold px-2 py-0.5 rounded bg-[#d8a466]/15 text-[#d8a466] border border-[#d8a466]/40">時刻自動配合</span>
+                  <span id="nsTimeReasonBadge" class="text-[11px] font-semibold px-2 py-0.5 rounded bg-[#d8a466]/15 text-[#d8a466] border border-[#d8a466]/40">時刻自動配合</span>
                 </div>
                 <div class="text-[11px] text-zinc-400 mt-0.5">現在時刻に合わせて最適な音の深さを自動調整</div>
               </div>
@@ -954,10 +1057,10 @@
                   <line class="anim-rain r4" x1="92" y1="12" x2="85" y2="28"></line>
                 </g>
               </svg>
-              <div class="relative z-10 text-[10px] font-mono uppercase tracking-wider text-[#8ca2e8]">Rain</div>
+              <div class="relative z-10 text-[11px] font-mono uppercase tracking-wider text-[#8ca2e8]">Rain</div>
               <div class="relative z-10 mt-6">
                 <div class="text-xs font-bold text-white">雨夜の窓辺</div>
-                <div class="text-[10px] text-zinc-400">雨音 × ピアノ × 2.5Hz</div>
+                <div class="text-[11px] text-zinc-400">雨音 × ピアノ × 2.5Hz</div>
               </div>
             </button>
 
@@ -978,10 +1081,10 @@
                 <path class="anim-wave-a" d="M-10 64 Q 20 55 50 64 T 110 64 T 170 64 T 230 64" fill="none" stroke="rgba(104,184,160,0.55)" stroke-width="1.5" stroke-linecap="round"></path>
                 <path class="anim-wave-b" d="M-10 75 Q 25 66 60 75 T 130 75 T 200 75" fill="none" stroke="rgba(140,162,232,0.4)" stroke-width="1.3" stroke-linecap="round"></path>
               </svg>
-              <div class="relative z-10 text-[10px] font-mono uppercase tracking-wider text-[#68b8a0]">Shore</div>
+              <div class="relative z-10 text-[11px] font-mono uppercase tracking-wider text-[#68b8a0]">Shore</div>
               <div class="relative z-10 mt-6">
                 <div class="text-xs font-bold text-white">静寂の海辺</div>
-                <div class="text-[10px] text-zinc-400">波音 × パッド × 5.5Hz</div>
+                <div class="text-[11px] text-zinc-400">波音 × パッド × 5.5Hz</div>
               </div>
             </button>
 
@@ -1004,10 +1107,10 @@
                   <line x1="12" y1="57" x2="46" y2="63" stroke="rgba(216,164,102,0.42)" stroke-width="1.6" stroke-linecap="round"></line>
                 </g>
               </svg>
-              <div class="relative z-10 text-[10px] font-mono uppercase tracking-wider text-[#d8a466]">Hearth</div>
+              <div class="relative z-10 text-[11px] font-mono uppercase tracking-wider text-[#d8a466]">Hearth</div>
               <div class="relative z-10 mt-6">
                 <div class="text-xs font-bold text-white">暖炉のほとり</div>
-                <div class="text-[10px] text-zinc-400">焚き火 × オルゴール</div>
+                <div class="text-[11px] text-zinc-400">焚き火 × オルゴール</div>
               </div>
             </button>
 
@@ -1031,10 +1134,10 @@
                 <circle class="anim-firefly-2" cx="136" cy="56" r="1.4" fill="#68b8a0"></circle>
                 <circle class="anim-firefly-3" cx="152" cy="44" r="1.2" fill="#edf0f7"></circle>
               </svg>
-              <div class="relative z-10 text-[10px] font-mono uppercase tracking-wider text-[#8ca2e8]">Forest</div>
+              <div class="relative z-10 text-[11px] font-mono uppercase tracking-wider text-[#8ca2e8]">Forest</div>
               <div class="relative z-10 mt-6">
                 <div class="text-xs font-bold text-white">月明かりの森</div>
-                <div class="text-[10px] text-zinc-400">森と風 × ボウル × 9Hz</div>
+                <div class="text-[11px] text-zinc-400">森と風 × ボウル × 9Hz</div>
               </div>
             </button>
           </div>
@@ -1048,7 +1151,7 @@
               <span>入眠・起床サウンドを細かく調整</span>
             </div>
             <div class="flex items-center gap-2">
-              <span id="nsMixModeBadge" class="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-[#8ca2e8]/15 text-[#8ca2e8] border border-[#8ca2e8]/40">おすすめ適用中</span>
+              <span id="nsMixModeBadge" class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-[#8ca2e8]/15 text-[#8ca2e8] border border-[#8ca2e8]/40">おすすめ適用中</span>
               <i id="nsFineTuneChevron" data-lucide="chevron-down" class="w-4 h-4 text-zinc-400 chevron-rot"></i>
             </div>
           </button>
@@ -1206,11 +1309,11 @@
   </div>
 
   <!-- Settings / Backup Modal -->
-  <div id="settingsModal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/70 backdrop-blur-sm">
+  <div id="settingsModal" role="dialog" aria-modal="true" aria-label="データ管理とバックアップ" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/75 backdrop-blur-md">
     <div class="glass-card rounded-3xl max-w-md w-full p-6 shadow-2xl border border-white/15">
       <div class="flex items-center justify-between mb-4">
         <h3 class="text-base font-semibold text-white">データ管理 ＆ バックアップ</h3>
-        <button id="btnCloseModal" type="button" class="p-1.5 rounded-lg bg-white/5 hover:bg-white/10 text-zinc-400 hover:text-white">
+        <button id="btnCloseModal" type="button" aria-label="閉じる" class="p-2 rounded-xl bg-white/5 hover:bg-white/10 text-zinc-300 hover:text-white">
           <i data-lucide="x" class="w-4 h-4"></i>
         </button>
       </div>
@@ -1245,7 +1348,7 @@
   </div>
 
   <!-- Toast Notification -->
-  <div id="toast" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-[200] px-4 py-2.5 rounded-full text-xs font-medium bg-elevated/95 border border-white/15 text-white shadow-2xl opacity-0 pointer-events-none transition-all duration-300 translate-y-2">
+  <div id="toast" role="status" aria-live="polite" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-[200] px-4 py-2.5 rounded-full text-xs font-medium bg-elevated/95 border border-white/15 text-white shadow-2xl opacity-0 pointer-events-none transition-all duration-300 translate-y-2">
     通知メッセージ
   </div>
 
@@ -1282,7 +1385,22 @@
           ctx.beginPath();
           ctx.arc(96, 84, 22, 0, Math.PI * 2);
           ctx.fill();
-          document.getElementById('appleIcon').href = c.toDataURL('image/png');
+          const iconDataUrl = c.toDataURL('image/png');
+          document.getElementById('appleIcon').href = iconDataUrl;
+          const manifestEl = document.getElementById('pwaManifest');
+          if (manifestEl && typeof Blob !== 'undefined' && typeof URL !== 'undefined') {
+            const manifestObj = {
+              name: 'AURA — おやすみ＆集中サウンド',
+              short_name: 'AURA',
+              start_url: '.',
+              display: 'standalone',
+              background_color: '#06070c',
+              theme_color: '#06070c',
+              icons: [{ src: iconDataUrl, sizes: '180x180', type: 'image/png' }]
+            };
+            const blob = new Blob([JSON.stringify(manifestObj)], { type: 'application/manifest+json' });
+            manifestEl.href = URL.createObjectURL(blob);
+          }
         } catch (_) {}
       })();
 
@@ -1302,11 +1420,11 @@
         }, 2600);
       }
 
-      let activeWorkspace = 'focus';
+      let activeWorkspace = 'sleep';
       function switchWorkspace(ws) {
         activeWorkspace = ws;
         const isFocus = ws === 'focus';
-        document.getElementById('wsTabPill').style.transform = isFocus ? 'translateX(0%)' : 'translateX(100%)';
+        document.getElementById('wsTabPill').style.transform = isFocus ? 'translateX(100%)' : 'translateX(0%)';
         document.getElementById('btnWsFocus').classList.toggle('active', isFocus);
         document.getElementById('btnWsFocus').setAttribute('aria-selected', String(isFocus));
         document.getElementById('btnWsSleep').classList.toggle('active', !isFocus);
@@ -2616,7 +2734,7 @@
           row.className = 'flex items-center justify-between gap-2 bg-obsidian/70 hover:bg-obsidian border border-white/5 rounded-xl px-3 py-2 transition';
           const infoBtn = document.createElement('button');
           infoBtn.type = 'button'; infoBtn.className = 'flex-1 text-left min-w-0';
-          infoBtn.innerHTML = '<div class="text-xs font-medium text-zinc-100 truncate"></div><div class="text-[10px] font-mono text-zinc-500 truncate"></div>';
+          infoBtn.innerHTML = '<div class="text-xs font-medium text-zinc-100 truncate"></div><div class="text-[11px] font-mono text-zinc-500 truncate"></div>';
           infoBtn.children[0].textContent = preset.name;
           infoBtn.children[1].textContent = `${preset.mode.toUpperCase()} · ${preset.noiseType} · ${preset.natureType} · ${preset.binauralHz}Hz`;
           infoBtn.addEventListener('click', () => {
@@ -2672,7 +2790,7 @@
           const btn = document.createElement('button');
           btn.type = 'button';
           btn.className = 'ns-chip rounded-xl py-2 px-1 text-center' + (nsCfg.wakeTime === val ? ' active' : '');
-          btn.innerHTML = `<div class="text-xs font-bold tabular-nums">${val}</div><div class="text-[10px] opacity-75 mt-0.5">${c.label}</div>`;
+          btn.innerHTML = `<div class="text-xs font-bold tabular-nums">${val}</div><div class="text-[11px] opacity-75 mt-0.5">${c.label}</div>`;
           btn.addEventListener('click', () => {
             nsCfg.wakeTime = val;
             saveStorage();
@@ -3184,6 +3302,14 @@
       window.addEventListener('keydown', e => {
         const tag = (e.target && e.target.tagName) ? e.target.tagName.toLowerCase() : '';
         if (tag === 'input' || tag === 'textarea' || tag === 'select') return;
+        if (e.key === 'Escape') {
+          const modal = document.getElementById('settingsModal');
+          if (modal && !modal.classList.contains('hidden')) {
+            modal.classList.add('hidden');
+            e.preventDefault();
+            return;
+          }
+        }
         if (sleepSession.active) return;
         if (e.code === 'Space') { e.preventDefault(); if (activeWorkspace === 'focus') togglePlayback(); }
         else if (e.key === 'm' || e.key === 'M') { if (activeWorkspace === 'focus') toggleMute(); }
@@ -3214,6 +3340,7 @@
         renderTimerUI();
         renderNsWakeSection();
         syncNsUI();
+        switchWorkspace('sleep');
         if (animFrameId) cancelAnimationFrame(animFrameId);
         animFrameId = requestAnimationFrame(renderVisualizer);
         setInterval(() => { updateThemeAndMeta(); renderNsWakeSection(); }, 30000);
